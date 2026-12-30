@@ -38,7 +38,7 @@ test('spam de rasteira nao reinicia o tempo do golpe',()=>{
  for(let i=0;i<32;i++){update(g,1/120);assert.equal(slide(g),false)}
  assert(g.player.slide<.45);
 });
-test('salto duplo no mesmo frame e bloqueado',()=>{
- const g=fresh();assert(jump(g));assert.equal(jump(g),false);
- assert.equal(g.events.filter(e=>e==='jump').length,1);
+test('salto duplo funciona no mesmo frame, terceiro e bloqueado',()=>{
+ const g=fresh();assert(jump(g));assert(jump(g));assert.equal(jump(g),false);
+ assert.equal(g.events.filter(e=>e==='jump').length,2);
 });

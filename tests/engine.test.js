@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {createGame,update,jump,slide,addTie,addObstacle,PLAYER_X,FLOOR,body,protesterFrame,PROTESTER_WALK_SPEED,addPower} from '../dist/engine.js';
 const step=(g,n)=>{for(let i=0;i<n;i++)update(g,.016)};
-test('jump ascends and returns to floor',()=>{let g=createGame(()=>.5);g.spawn=999;g.tieSpawn=999;assert(jump(g));step(g,20);assert(g.player.y>100);assert.equal(jump(g),false);step(g,80);assert.equal(g.player.y,0)});
+test('jump ascends and returns to floor',()=>{let g=createGame(()=>.5);g.spawn=999;g.tieSpawn=999;assert(jump(g));step(g,20);assert(g.player.y>100);step(g,80);assert.equal(g.player.y,0)});
 test('slide reduces hitbox and expires',()=>{let g=createGame();assert(slide(g));assert.equal(body(g).h,62);step(g,50);assert.equal(body(g).h,135)});
 test('collect tie adds 100 points',()=>{let g=createGame();addTie(g,PLAYER_X+30,FLOOR-125);update(g,.016);assert.equal(g.ties,1);assert(g.score>=100)});
 test('collision reduces lives, invulnerability blocks next hit, third hit ends game',()=>{let g=createGame();g.spawn=999;g.tieSpawn=999;for(let i=0;i<3;i++){g.player.invincible=0;addObstacle(g,'chair',PLAYER_X+35);update(g,.016)}assert.equal(g.lives,0);assert.equal(g.mode,'over')});

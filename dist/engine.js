@@ -15,12 +15,12 @@ export const KIT_POINTS=100;
 export const POWER_TYPES=['coffee','umbrella','view'];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createGame(random=Math.random){
- return {random,mode:'running',time:0,distance:0,runPhase:0,score:0,ties:0,kitChuca:0,tieCount:0,overReason:null,knockdowns:0,landingPenalty:0,lives:3,speed:420,zone:'plenary',level:1,spawnCount:0,ctpsCount:0,powerCount:0,wet:0,coffee:0,slow:0,shield:false,objects:[],spawn:0.75,tieSpawn:.45,powerSpawn:3.1,player:{y:0,vy:0,slide:0,invincible:0,slideCooldown:0,buffer:null,bufferTime:0},notice:'',noticeTime:0,events:[]};
+ return {random,mode:'running',time:0,distance:0,runPhase:0,score:0,ties:0,kitChuca:0,tieCount:0,overReason:null,knockdowns:0,landingPenalty:0,lives:3,speed:420,zone:'plenary',level:1,spawnCount:0,ctpsCount:0,powerCount:0,wet:0,coffee:0,slow:0,shield:false,objects:[],spawn:0.75,tieSpawn:.45,powerSpawn:3.1,player:{y:0,vy:0,doubleJumpUsed:false,slide:0,invincible:0,slideCooldown:0,buffer:null,bufferTime:0},notice:'',noticeTime:0,events:[]};
 }
 const INPUT_BUFFER=.14;
 function bufferAction(p,action){p.buffer=action;p.bufferTime=INPUT_BUFFER;return false}
 function clearInput(p){p.buffer=null;p.bufferTime=0}
-function startJump(g){clearInput(g.player);g.player.vy=895;g.events.push('jump');return true}
+function startJump(g){clearInput(g.player);g.player.doubleJumpUsed=false;g.player.vy=895;g.events.push('jump');return true}
 function startSlide(g){clearInput(g.player);g.player.slide=.65;g.player.slideCooldown=.75;g.events.push('slide');return true}
 const grounded=p=>p.y<=.5&&p.vy<=0;
 const nearLanding=p=>p.vy<0&&p.y<=Math.max(35,-p.vy*INPUT_BUFFER+15);
@@ -28,6 +28,9 @@ export function jump(g){
  const p=g.player;if(g.mode!=='running')return false;
  if(grounded(p)&&p.slide<=0)return startJump(g);
  if(nearLanding(p)||(grounded(p)&&p.slide>0&&p.slide<=INPUT_BUFFER))return bufferAction(p,'jump');
+ if((p.y>0||p.vy>0)&&p.slide<=0&&!p.doubleJumpUsed){
+  clearInput(p);p.doubleJumpUsed=true;p.vy=Math.min(1150,Math.max(760,p.vy+360));g.events.push('jump');return true;
+ }
  return false;
 }
 export function slide(g){
@@ -79,7 +82,7 @@ export function update(g,dt){
  const boost=g.coffee>0?1.2:1,slow=g.slow>0?.70:1,wet=g.wet>0?.66:1;
  g.speed=Math.min(850,420+g.time*8)*boost*slow*wet;g.distance+=g.speed*dt/20;g.runPhase+=Math.min(18,8+g.speed/90)*dt;
  const p=g.player,previousFoot=FLOOR-p.y;p.slide=Math.max(0,p.slide-dt);p.invincible=Math.max(0,p.invincible-dt);p.slideCooldown=Math.max(0,p.slideCooldown-dt);p.bufferTime=Math.max(0,p.bufferTime-dt);
- if(p.y>0||p.vy>0){p.y+=p.vy*dt;p.vy-=1850*dt;if(p.y<=0){p.y=0;p.vy=0;}}
+ if(p.y>0||p.vy>0){p.y+=p.vy*dt;p.vy-=1850*dt;if(p.y<=0){p.y=0;p.vy=0;p.doubleJumpUsed=false;}}
  g.spawn-=dt;g.tieSpawn-=dt;g.powerSpawn-=dt;
  if(g.spawn<=0){const types=['flood','protester','protester','ctps','papers','chair',...(g.time>9?['banner']:[])];const type=g.spawnCount<3?['flood','protester','ctps'][g.spawnCount]:types[Math.floor(g.random()*types.length)];g.spawnCount++;if(type==='ctps'){addObstacle(g,type,W+70,g.ctpsCount%2===1);g.ctpsCount++}else addObstacle(g,type);g.spawn=(g.random()*.38+(type==='flood'?1.45:1.10))*Math.max(.80,1-g.time*.003);}
  if(g.tieSpawn<=0){const raised=g.random()>.55,y=raised?FLOOR-250:FLOOR-128;g.tieCount++;if(g.tieCount%4===0)addKit(g,W+120,y);else addTie(g,W+120,y);g.tieSpawn=.8+g.random()*.6;}
