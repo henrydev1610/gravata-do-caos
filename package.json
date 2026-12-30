@@ -1,0 +1,12 @@
+{
+  "name": "gravata-ou-caos",
+  "version": "0.5.0-local",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
+    "test": "node --test tests/*.test.js"
+  }
+}

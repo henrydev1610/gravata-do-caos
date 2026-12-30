@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import { SpeechPlayer } from '../dist/speech.js';
+class FakeAudio {constructor(){this.calls=[];this.handlers={};this.currentTime=0}addEventListener(k,cb){this.handlers[k]=cb}play(){this.calls.push('play');return Promise.resolve()}pause(){this.calls.push('pause')}}
+const fixture=()=>{const a=new FakeAudio(),s=new SpeechPlayer({audio:a,random:()=>0});s.clips=[{src:'assets/audio/selected/a/clip-01.wav'},{src:'assets/audio/selected/a/clip-02.wav'}];return{a,s}};
+test('speech starts only with selected clip, pauses and resumes',()=>{const {a,s}=fixture();s.start();assert(s.current);assert.equal(a.calls.at(-1),'play');s.pause();assert.equal(a.calls.at(-1),'pause');s.resume();assert.equal(a.calls.at(-1),'play');s.stop();assert.equal(s.current,null)});
+test('speech does not play without selected clips',()=>{const a=new FakeAudio(),s=new SpeechPlayer({audio:a});s.start();s.tick(20);assert(!a.calls.includes('play'))});
+test('clip selection rotates without overlap',()=>{const {a,s}=fixture();s.start();const first=s.current;const count=a.calls.length;s.tick(30);assert.equal(a.calls.length,count);a.handlers.ended();s.tick(7);assert(s.current);assert.notEqual(s.current,first)});
+test('master mute overrides independent voice setting',()=>{const {a,s}=fixture();s.start();s.setMasterMuted(true);assert.equal(a.calls.at(-1),'pause');s.setEnabled(false);s.setMasterMuted(false);assert.equal(a.calls.at(-1),'pause');s.setEnabled(true);assert.equal(a.calls.at(-1),'play')});

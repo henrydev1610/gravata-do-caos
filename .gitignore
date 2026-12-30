@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+.DS_Store
+audio-source/*.mp3
+dist/assets/audio/selected/
+
+# Backups locais
+.backup-*
+.vercel/
+*.bak

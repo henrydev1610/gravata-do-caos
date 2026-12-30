@@ -1,0 +1,20 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createGame,update,jump,slide,addTie,addObstacle,PLAYER_X,FLOOR,body,protesterFrame,PROTESTER_WALK_SPEED,addPower} from '../dist/engine.js';
+const step=(g,n)=>{for(let i=0;i<n;i++)update(g,.016)};
+test('jump ascends and returns to floor',()=>{let g=createGame(()=>.5);g.spawn=999;g.tieSpawn=999;assert(jump(g));step(g,20);assert(g.player.y>100);assert.equal(jump(g),false);step(g,80);assert.equal(g.player.y,0)});
+test('slide reduces hitbox and expires',()=>{let g=createGame();assert(slide(g));assert.equal(body(g).h,62);step(g,50);assert.equal(body(g).h,135)});
+test('collect tie adds 100 points',()=>{let g=createGame();addTie(g,PLAYER_X+30,FLOOR-125);update(g,.016);assert.equal(g.ties,1);assert(g.score>=100)});
+test('collision reduces lives, invulnerability blocks next hit, third hit ends game',()=>{let g=createGame();g.spawn=999;g.tieSpawn=999;for(let i=0;i<3;i++){g.player.invincible=0;addObstacle(g,'chair',PLAYER_X+35);update(g,.016)}assert.equal(g.lives,0);assert.equal(g.mode,'over')});
+test('slide clears hanging banner',()=>{let g=createGame();slide(g);addObstacle(g,'banner',PLAYER_X+35);update(g,.016);assert.equal(g.lives,3)});
+test('speed increases and score advances',()=>{let g=createGame(()=>.5);g.spawn=999;g.tieSpawn=999;step(g,1000);assert(g.speed>420);assert(g.score>0)});
+test('flood costs life and temporarily slows player',()=>{const g=createGame();addObstacle(g,'flood',PLAYER_X+30);update(g,.016);assert.equal(g.lives,2);assert(g.wet>0);update(g,.016);assert(g.speed<420)});
+test('a high jump clears flood',()=>{const g=createGame();g.player.y=110;addObstacle(g,'flood',PLAYER_X+30);update(g,.016);assert.equal(g.lives,3)});
+test('protester can be avoided by jumping; collision deducts one life',()=>{const a=createGame();a.player.y=180;addObstacle(a,'protester',PLAYER_X+30);update(a,.016);assert.equal(a.lives,3);const b=createGame();addObstacle(b,'protester',PLAYER_X+30);update(b,.016);assert.equal(b.lives,2);assert.equal(b.notice,'MANIFESTAÇÃO NO CAMINHO!')});
+test('entire run remains in the plenary after 22 seconds',()=>{const g=createGame();g.time=21.99;g.spawn=999;g.tieSpawn=999;g.powerSpawn=999;step(g,1000);assert.equal(g.zone,'plenary');assert.equal(g.lives,3)});
+test('first obstacles in plenary are flood then protester',()=>{const g=createGame(()=>.5);g.spawn=0;update(g,.016);assert.equal(g.objects[0].type,'flood');g.spawn=0;update(g,.016);assert(g.objects.some(o=>o.type==='protester'))});
+test('protester advances independently and cycle animates four frames',()=>{const g=createGame();addObstacle(g,'protester',1000);update(g,.04);assert.equal(g.objects[0].x,1000-(g.speed+PROTESTER_WALK_SPEED)*.04);assert(g.objects[0].age>0);assert.deepEqual([0,.125,.25,.375,.5].map(protesterFrame),[0,1,2,3,0])});
+
+test('umbrella protects against one collision',()=>{const g=createGame();addPower(g,'umbrella',PLAYER_X+30);update(g,.016);assert(g.shield);addObstacle(g,'flood',PLAYER_X+30);update(g,.016);assert.equal(g.lives,3);assert.equal(g.shield,false);assert.equal(g.wet,0)});
+test('coffee grants a temporary safe boost',()=>{const g=createGame();g.spawn=999;g.tieSpawn=999;g.powerSpawn=999;addPower(g,'coffee',PLAYER_X+30);update(g,.016);assert.equal(g.coffee,4);addObstacle(g,'chair',PLAYER_X+30);update(g,.016);assert.equal(g.lives,3);assert(g.speed>490);step(g,260);assert.equal(g.coffee,0)});
+test('request for view slows the runner temporarily',()=>{const g=createGame();g.spawn=999;g.tieSpawn=999;g.powerSpawn=999;addPower(g,'view',PLAYER_X+30);update(g,.016);assert.equal(g.slow,4);update(g,.016);assert(g.speed<320);step(g,260);assert.equal(g.slow,0)});
+test('difficulty advances at 20 and 40 seconds without changing scene',()=>{const g=createGame();g.time=19.99;update(g,.016);assert.equal(g.level,2);g.time=39.99;update(g,.016);assert.equal(g.level,3);assert.equal(g.zone,'plenary')});
+test('pickup resolves before hazard when collected at same instant',()=>{const g=createGame();addObstacle(g,'chair',PLAYER_X+30);addPower(g,'umbrella',PLAYER_X+30);update(g,.016);assert.equal(g.lives,3);assert.equal(g.shield,false)});
