@@ -130,7 +130,7 @@ function drawKit(o){
  }else{
   rect(center-8,yy+21,18,26,'#a85bd5');rect(center-4,yy+8,7,15,'#eee4f7');rect(center-12,yy+27,26,14,'#a85bd5');
  }
- ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillStyle='#f2d9ff';ctx.fillText('KIT CHUCA +200',center,yy-12);ctx.restore();
+ ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillStyle='#f2d9ff';ctx.fillText('KIT CHUCA +100',center,yy-12);ctx.restore();
 }
 function drawObstacle(o){let{x,y,w,h,type}=o;ctx.save();
  if(type==='flood'){

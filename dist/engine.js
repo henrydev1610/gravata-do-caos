@@ -11,7 +11,7 @@ export function protesterFallMotion(age){
  const impact=Math.max(0,1-Math.abs(t-.45)/.08);
  return {x:recoil,lift:arc+bounce,squash:1-.08*impact,angle:(1-u)*.05*Math.sin(Math.PI*u*2)};
 }
-export const KIT_POINTS=200;
+export const KIT_POINTS=100;
 export const POWER_TYPES=['coffee','umbrella','view'];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createGame(random=Math.random){
@@ -88,7 +88,7 @@ export function update(g,dt){
  for(const o of g.objects){o.age=(o.age||0)+dt;if(o.knocked)o.fallAge+=dt;o.x-=(g.speed+(o.type==='protester'&&!o.knocked?PROTESTER_WALK_SPEED:0))*dt;}
  // Resolve pickups first so a protection item collected at the same instant is fair.
  for(const o of g.objects){if(!o.hit&&isPickup(o)&&overlaps(b,o)){o.hit=true;collect(g,o)}}
- for(const o of g.objects){if(!o.hit&&!isPickup(o)&&overlaps(b,o)){o.hit=true;if(o.type==='protester'&&p.slide>0){o.knocked=true;o.fallAge=0;g.knockdowns++;g.events.push('trip');notify(g,'RASTEIRA! +75',1.4);continue}
+ for(const o of g.objects){if(!o.hit&&!isPickup(o)&&overlaps(b,o)){o.hit=true;if(o.type==='protester'&&p.slide>0){o.knocked=true;o.fallAge=0;g.knockdowns++;g.events.push('trip');notify(g,'RASTEIRA!',1.4);continue}
 
     if (
         o.type === 'protester' &&
@@ -100,7 +100,7 @@ export function update(g,dt){
 
         const available = Math.max(
             0,
-            Math.floor(g.distance)+g.ties*100+g.kitChuca*KIT_POINTS+g.knockdowns*75-g.landingPenalty
+            g.ties*100+g.kitChuca*KIT_POINTS-g.landingPenalty
         );
 
         const penalty = Math.min(50, available);
@@ -122,5 +122,5 @@ export function update(g,dt){
     hit(g,o);if(g.mode==='over')break}}
  g.objects=g.objects.filter(o=>(!isPickup(o)||!o.hit)&&(o.x+(o.knocked?Math.max(250,o.w):o.w)>-40||(o.knocked&&o.fallAge<.80)));
  consumeInput(g);
- g.score=Math.max(0,Math.floor(g.distance)+g.ties*100+g.kitChuca*KIT_POINTS+g.knockdowns*75-g.landingPenalty);g.noticeTime=Math.max(0,g.noticeTime-dt);
+ g.score=Math.max(0,g.ties*100+g.kitChuca*KIT_POINTS-g.landingPenalty);g.noticeTime=Math.max(0,g.noticeTime-dt);
 }

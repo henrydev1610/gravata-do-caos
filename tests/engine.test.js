@@ -5,7 +5,7 @@ test('slide reduces hitbox and expires',()=>{let g=createGame();assert(slide(g))
 test('collect tie adds 100 points',()=>{let g=createGame();addTie(g,PLAYER_X+30,FLOOR-125);update(g,.016);assert.equal(g.ties,1);assert(g.score>=100)});
 test('collision reduces lives, invulnerability blocks next hit, third hit ends game',()=>{let g=createGame();g.spawn=999;g.tieSpawn=999;for(let i=0;i<3;i++){g.player.invincible=0;addObstacle(g,'chair',PLAYER_X+35);update(g,.016)}assert.equal(g.lives,0);assert.equal(g.mode,'over')});
 test('slide clears hanging banner',()=>{let g=createGame();slide(g);addObstacle(g,'banner',PLAYER_X+35);update(g,.016);assert.equal(g.lives,3)});
-test('speed increases and score advances',()=>{let g=createGame(()=>.5);g.spawn=999;g.tieSpawn=999;step(g,1000);assert(g.speed>420);assert(g.score>0)});
+test('speed increases without passive score',()=>{let g=createGame(()=>.5);g.spawn=999;g.tieSpawn=999;step(g,1000);assert(g.speed>420);assert.equal(g.score,0)});
 test('flood costs life and temporarily slows player',()=>{const g=createGame();addObstacle(g,'flood',PLAYER_X+30);update(g,.016);assert.equal(g.lives,2);assert(g.wet>0);update(g,.016);assert(g.speed<420)});
 test('a high jump clears flood',()=>{const g=createGame();g.player.y=110;addObstacle(g,'flood',PLAYER_X+30);update(g,.016);assert.equal(g.lives,3)});
 test('protester can be avoided by jumping; collision deducts one life',()=>{const a=createGame();a.player.y=180;addObstacle(a,'protester',PLAYER_X+30);update(a,.016);assert.equal(a.lives,3);const b=createGame();addObstacle(b,'protester',PLAYER_X+30);update(b,.016);assert.equal(b.lives,2);assert.equal(b.notice,'MANIFESTAÇÃO NO CAMINHO!')});
