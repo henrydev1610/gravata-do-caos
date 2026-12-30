@@ -19,7 +19,7 @@ test('escudo preserva vida mas nao remove penalidade de pontos',()=>{
 test('pontuacao nunca fica negativa',()=>{
  const g=landing(false,0);assert.equal(g.score,0);assert.equal(g.landingPenalty,0);
 });
-test('rasteira continua derrubando sem perder vida e sem dar pontos',()=>{
+test('rasteira continua derrubando sem perder vida e rende um ponto',()=>{
  const g=createGame();slide(g);addObstacle(g,'protester',PLAYER_X+35);update(g,.016);
- assert.equal(g.knockdowns,1);assert.equal(g.landingPenalty,0);assert.equal(g.lives,3);assert.equal(g.score,0);
+ assert.equal(g.knockdowns,1);assert.equal(g.landingPenalty,0);assert.equal(g.lives,3);assert.equal(g.score,1);
 });

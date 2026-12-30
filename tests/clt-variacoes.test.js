@@ -2,12 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,update,addObstacle,slide,PLAYER_X,FLOOR} from '../dist/engine.js';
 import {CltSound} from '../dist/clt-sound.js';
-test('CTPS alterna chao e alta sem mudar a primeira carteira',()=>{
+test('CTPS alterna chao e alta respeitando intervalo',()=>{
  const g=createGame(()=>.5);g.tieSpawn=g.powerSpawn=999;
- for(let i=0;i<3;i++){g.spawn=0;update(g,.016)}
- assert.equal(g.objects[2].type,'ctps');assert.equal(g.objects[2].y+g.objects[2].h,FLOOR);
- g.random=()=>.55;
- for(let i=0;i<2;i++){g.spawn=0;update(g,.016)}
+ for(let i=0;i<5;i++){g.spawn=0;update(g,.016)}
+ assert.equal(g.objects[4].type,'ctps');assert.equal(g.objects[4].y+g.objects[4].h,FLOOR);
+ g.random=()=>.99;g.spawn=0;update(g,.016);
+ assert.equal(g.objects.filter(o=>o.type==='ctps').length,1);
+ g.time=g.ctpsReadyAt;g.spawn=0;update(g,.016);
+ g.time=g.ctpsReadyAt;g.spawn=0;update(g,.016);
  const books=g.objects.filter(o=>o.type==='ctps');assert.equal(books.length,3);
  assert.equal(books[1].y+books[1].h,FLOOR-100);assert.equal(books[2].y+books[2].h,FLOOR);
 });

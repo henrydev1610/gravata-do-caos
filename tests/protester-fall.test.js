@@ -9,11 +9,11 @@ test('movimento continuo e aterrissagem estabilizada',()=>{
  assert.equal(a.x,0);assert(b.lift>0);assert.equal(c.lift,0);assert.equal(c.squash,1);assert.equal(c.x,18);
  for(let t=0;t<.8;t+=.001){const p=protesterFallMotion(t),q=protesterFallMotion(t+.001);assert(Math.abs(p.x-q.x)<1);assert(Math.abs(p.lift-q.lift)<1)}
 });
-test('manifestante caido nao causa dano sem gerar pontos',()=>{
+test('manifestante caido nao causa dano e rende um ponto',()=>{
  const g=createGame();g.spawn=g.tieSpawn=g.powerSpawn=999;
  slide(g);addObstacle(g,'protester',PLAYER_X+35);update(g,.016);
  const o=g.objects[0];assert(o.knocked);assert.equal(g.lives,3);assert.equal(g.knockdowns,1);
- assert.equal(g.score,0);
+ assert.equal(g.score,1);
  for(let i=0;i<10;i++)update(g,.016);
  assert(o.fallAge>0);assert.equal(g.knockdowns,1);assert.equal(g.lives,3);
 });

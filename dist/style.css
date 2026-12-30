@@ -462,3 +462,14 @@ body.orientation-blocked{overflow:hidden;overscroll-behavior:none}
  body .menu-foot{left:calc(var(--safe-l) + 4%);bottom:calc(var(--safe-b) + 7px);max-width:75%}
  body .modal{padding:max(8px,var(--safe-t)) max(10px,var(--safe-r)) max(8px,var(--safe-b)) max(10px,var(--safe-l))}
 }
+
+/* CONTROLES E RITMO V2.2 */
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px) and (min-aspect-ratio:3/2),
+       (orientation:landscape) and (max-height:600px) and (pointer:coarse) and (min-aspect-ratio:3/2){
+ body .game .control-button,body.immersive .game .control-button{
+  top:58%;bottom:auto;transform:translateY(-50%);
+  border-radius:16px;background:#14283dc0;
+ }
+ body .game #jump{background:#f8c650c4}
+ body .game .control-button:active,body.immersive .game .control-button:active{transform:translateY(-50%) scale(.94);filter:brightness(1.15)}
+}
