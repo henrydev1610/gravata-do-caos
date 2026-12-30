@@ -4,7 +4,7 @@ import {TripSound} from './trip-sound.js';
 import {CltSound} from './clt-sound.js';
 import {endPresentation} from './end-presentation.js';
 import {createFixedStepper,capturePose,interpolateGame} from './game-loop.js';
-import {W,H,FLOOR,PLAYER_X,createGame,update,jump,slide,protesterFrame,protesterFallFrame,protesterFallMotion,POWER_TYPES} from './engine.js';
+import {W,H,FLOOR,PLAYER_X,createGame,update,jump,slide,protesterFrame,protesterFallFrame,protesterFallMotion,POWER_TYPES,formatLives} from './engine.js';
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 const concept=new Image();concept.src='assets/concept.png';const sprite=new Image();sprite.src='assets/player.png';const protester=new Image();protester.src='assets/protester.png';const protesterWalk=new Image();protesterWalk.src='assets/protester-walk.png';const protesterFall=new Image();protesterFall.src='assets/protester-fall.png';const playerMotion=new Image();playerMotion.src='assets/player-motion.png';const powerArt=new Image();powerArt.src='assets/powerups.png';const ctpsArt=new Image();ctpsArt.src='assets/ctps.png';
 const kitArt=new Image();kitArt.src='assets/kit-chuca.png';
@@ -94,7 +94,7 @@ function end(){
  setMode('over');if(game.overReason==='ctps')sound('ctps-over');$('restart').focus?.({preventScroll:true});
 }
 function restartOrHome(){if(game?.overReason==='ctps'&&mode==='over')setMode('menu');else start()}
-function syncHUD(){$('zone-label').textContent='PLENÁRIO · NÍVEL '+game.level;$('score').textContent=pad(game.score);$('ties').textContent=String(game.ties).padStart(2,'0');$('hearts').textContent='♥ '.repeat(game.lives)+'♡ '.repeat(3-game.lives);$('hearts').setAttribute('aria-label',game.lives+' vidas');$('toast').hidden=game.noticeTime<=0;$('toast').textContent=game.notice;const effects=[];if(game.coffee>0)effects.push(['TURBO '+Math.ceil(game.coffee)+'s','protected']);if(game.slow>0)effects.push(['TEMPO EXTRA '+Math.ceil(game.slow)+'s','']);if(game.shield)effects.push(['ESCUDO ATIVO','protected']);if(game.wet>0)effects.push(['ENCHARCADO','']);const key=JSON.stringify(effects);if(effectsKey!==key){effectsKey=key;$('effect-bar').replaceChildren(...effects.map(([t,c])=>{const e=document.createElement('span');e.textContent=t;e.className=c;return e}))}$('effect-bar').hidden=effects.length===0}
+function syncHUD(){$('zone-label').textContent='PLENÁRIO · NÍVEL '+game.level;$('score').textContent=pad(game.score);$('ties').textContent=String(game.ties).padStart(2,'0');$('hearts').textContent=formatLives(game.lives);$('hearts').setAttribute('aria-label',game.lives+' vidas');$('toast').hidden=game.noticeTime<=0;$('toast').textContent=game.notice;const effects=[];if(game.coffee>0)effects.push(['TURBO '+Math.ceil(game.coffee)+'s','protected']);if(game.slow>0)effects.push(['TEMPO EXTRA '+Math.ceil(game.slow)+'s','']);if(game.shield)effects.push(['ESCUDO ATIVO','protected']);if(game.wet>0)effects.push(['ENCHARCADO','']);const key=JSON.stringify(effects);if(effectsKey!==key){effectsKey=key;$('effect-bar').replaceChildren(...effects.map(([t,c])=>{const e=document.createElement('span');e.textContent=t;e.className=c;return e}))}$('effect-bar').hidden=effects.length===0}
 function act(a){if(orientationBlocked)return;if(mode==='menu'){start();return}if(mode==='over'){restartOrHome();return}if(mode!=='running')return;a==='jump'?jump(game):slide(game)}
 function toggleMaster(){
  muted=!muted;try{localStorage.setItem('gravata-muted',String(muted))}catch{}

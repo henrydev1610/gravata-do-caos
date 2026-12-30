@@ -12,6 +12,7 @@ export function protesterFallMotion(age){
  return {x:recoil,lift:arc+bounce,squash:1-.08*impact,angle:(1-u)*.05*Math.sin(Math.PI*u*2)};
 }
 export const KIT_POINTS=100;
+export function formatLives(lives){return lives>5?'♥ × '+lives:'♥ '.repeat(Math.max(0,lives))+'♡ '.repeat(Math.max(0,3-lives))}
 export const POWER_TYPES=['coffee','umbrella','view'];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createGame(random=Math.random){
@@ -55,7 +56,12 @@ export function addKit(g,x=W+120,y=FLOOR-128){g.objects.push({type:'kitChuca',x,
 const isPickup=o=>o.type==='tie'||o.type==='kitChuca'||POWER_TYPES.includes(o.type);
 const notify=(g,msg,time=1.7)=>{g.notice=msg;g.noticeTime=time};
 function collect(g,o){
- if(o.type==='kitChuca'){g.kitChuca++;g.events.push('tie');notify(g,'KIT CHUCA! +'+KIT_POINTS,1.8);return}
+ if(o.type==='kitChuca'){
+  g.kitChuca++;
+  if(g.kitChuca%5===0){g.lives++;g.events.push('power');notify(g,'KIT CHUCA! +'+KIT_POINTS+' · +1 VIDA',2.2)}
+  else {g.events.push('tie');notify(g,'KIT CHUCA! +'+KIT_POINTS,1.8)}
+  return;
+ }
  if(o.type==='tie'){g.ties++;g.events.push('tie');if(g.ties%5===0)notify(g,g.ties%10===0?'PEDIDO DE VISTA!':'GRAVATA APROVADA!',1.5);return}
  g.events.push('power');
  if(o.type==='coffee'){g.coffee=4;g.wet=0;notify(g,'CAFEZINHO! TURBO PROTEGIDO',2)}
