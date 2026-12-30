@@ -396,3 +396,69 @@ body.orientation-blocked{overflow:hidden;overscroll-behavior:none}
  #audio-icon svg{width:22px;height:22px}
  .hud .hud-right{padding-right:42px}
 }
+
+
+/* MOBILE FULLSCREEN V2.1 */
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px) and (min-aspect-ratio:3/2),
+       (orientation:landscape) and (max-height:600px) and (pointer:coarse) and (min-aspect-ratio:3/2){
+ :root{
+  --full-vh:100vh;
+  --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  --floating-size:clamp(60px,19vh,79px);
+ }
+ @supports(height:100dvh){:root{--full-vh:100dvh;--floating-size:clamp(60px,19dvh,79px)}}
+ html,body,body.immersive{width:100%;height:var(--full-vh);min-height:0;margin:0;overflow:hidden;overscroll-behavior:none}
+ body .shell,body.immersive .shell{
+  display:grid;width:100%;max-width:none;height:var(--full-vh);min-height:0;padding:0;margin:0;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;overflow:hidden;
+ }
+ body .shell>.top,body .shell>footer{display:none!important}
+ body .game,body.immersive .game{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  width:100%;height:100%;min-width:0;min-height:0;gap:0;margin:0;padding:0;border:0;box-shadow:none;overflow:hidden;
+ }
+ body .stage,body.immersive .stage{
+  grid-column:1;grid-row:1;align-self:stretch;justify-self:stretch;
+  width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;aspect-ratio:auto;
+  container-type:inline-size;overflow:hidden;
+ }
+ body .stage canvas,body.immersive .stage canvas{display:block;width:100%;height:100%;object-fit:fill}
+ body .controls,body.immersive .controls,
+ body .touch-controls,body.immersive .touch-controls{
+  display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;min-height:0;
+  z-index:6;pointer-events:none;visibility:visible;
+ }
+ body .instructions,body .version{display:none}
+ body .game .control-button,body.immersive .game .control-button{
+  position:absolute;bottom:calc(var(--safe-b) + 10px);width:var(--floating-size);height:var(--floating-size);
+  min-width:0;min-height:0;max-width:none;max-height:none;margin:0;padding:5px 3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:1px solid #e4edf17d;border-radius:17px;background:#14283dd9;color:#fff;
+  font-size:clamp(22px,7vh,32px);line-height:1;box-shadow:0 4px 12px #06101b75;
+  pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ }
+ body .game .control-button span{font-size:clamp(8px,2.5vh,11px);line-height:1.15}
+ body .game #slide{left:calc(var(--safe-l) + 10px);right:auto}
+ body .game #jump{right:calc(var(--safe-r) + 10px);left:auto;background:#f8c650da;color:#14223a;border-color:#ffdf9a}
+ body .game .control-button:active{transform:scale(.94);filter:brightness(1.12)}
+ body:not(.immersive) .game .control-button,body .game:has(#hud[hidden]) .control-button,
+ body .game:has(#pause-screen:not([hidden])) .control-button,
+ body.orientation-blocked .game .control-button{visibility:hidden!important;pointer-events:none!important}
+ body .hud,body.immersive .hud{
+  padding:calc(var(--safe-t) + 7px) calc(var(--safe-r) + 9px) 8px calc(var(--safe-l) + 9px);
+ }
+ body .hud .hud-right{padding-right:94px}
+ body .hud small,body .hud #zone-label,body .hud-center small+small{font-size:clamp(9px,2.75vh,12px);letter-spacing:.055em}
+ body .hud strong{font-size:clamp(19px,6vh,29px)}
+ body .hearts{font-size:clamp(13px,4.5vh,20px)}
+ body #audio-icon{top:calc(var(--safe-t) + 3px);right:calc(var(--safe-r) + 4px)}
+ body #pause-immersive{top:calc(var(--safe-t) + 3px);right:calc(var(--safe-r) + 49px);bottom:auto;min-width:40px;min-height:40px;width:40px;height:40px;border:0;box-shadow:none;background:#101b3066}
+ body .effect-bar{bottom:calc(var(--safe-b) + 8px);left:calc(var(--safe-l) + var(--floating-size) + 16px);right:calc(var(--safe-r) + var(--floating-size) + 16px);gap:4px}
+ body .toast{top:25%;max-width:70%;padding:4px 8px}
+ body .menu{left:calc(var(--safe-l) + 4%);max-width:calc(100% - var(--safe-l) - var(--safe-r) - 8%);top:48%}
+ body .menu h1{font-size:clamp(28px,16vh,72px)}
+ body .menu p{font-size:clamp(12px,4vh,19px)}
+ body .menu-foot{left:calc(var(--safe-l) + 4%);bottom:calc(var(--safe-b) + 7px);max-width:75%}
+ body .modal{padding:max(8px,var(--safe-t)) max(10px,var(--safe-r)) max(8px,var(--safe-b)) max(10px,var(--safe-l))}
+}

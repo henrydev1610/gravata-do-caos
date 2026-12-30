@@ -1,4 +1,9 @@
-export const W=1280,H=720,FLOOR=580,PLAYER_X=220;
+export let W=1280,H=720;
+export const FLOOR=580,PLAYER_X=220;
+export function setViewport(w=1280,h=720){
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<900||h<620||h>720)throw Error('Viewport invalido');
+ W=Math.round(w);H=Math.round(h);
+}
 export const PROTESTER_WALK_SPEED=38,PROTESTER_FPS=8;
 export const protesterFrame=age=>Math.floor(Math.max(0,age)*PROTESTER_FPS)%4;
 export const PROTESTER_FALL_TIMES=[0,.06,.13,.21,.30,.39,.50,.62];

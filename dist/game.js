@@ -4,8 +4,20 @@ import {TripSound} from './trip-sound.js';
 import {CltSound} from './clt-sound.js';
 import {endPresentation} from './end-presentation.js';
 import {createFixedStepper,capturePose,interpolateGame} from './game-loop.js';
-import {W,H,FLOOR,PLAYER_X,createGame,update,jump,slide,protesterFrame,protesterFallFrame,protesterFallMotion,POWER_TYPES,formatLives} from './engine.js';
+import {computeViewport,MOBILE_LANDSCAPE} from './mobile-viewport.js';
+import {W,H,setViewport,FLOOR,PLAYER_X,createGame,update,jump,slide,protesterFrame,protesterFallFrame,protesterFallMotion,POWER_TYPES,formatLives} from './engine.js';
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+const wideQuery=window.matchMedia(MOBILE_LANDSCAPE);
+function syncViewport(){
+ const stage=$('stage'),size=stage.getBoundingClientRect(),{width,height}=computeViewport(size.width,size.height,wideQuery.matches);
+ if(canvas.width===width&&canvas.height===height&&W===width&&H===height)return;
+ setViewport(width,height);canvas.width=width;canvas.height=height;ctx.imageSmoothingEnabled=false;
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(syncViewport).observe($('stage'));
+window.addEventListener('resize',syncViewport);
+if(wideQuery.addEventListener)wideQuery.addEventListener('change',syncViewport);
+else wideQuery.addListener?.(syncViewport);
+
 const concept=new Image();concept.src='assets/concept.png';const sprite=new Image();sprite.src='assets/player.png';const protester=new Image();protester.src='assets/protester.png';const protesterWalk=new Image();protesterWalk.src='assets/protester-walk.png';const protesterFall=new Image();protesterFall.src='assets/protester-fall.png';const playerMotion=new Image();playerMotion.src='assets/player-motion.png';const powerArt=new Image();powerArt.src='assets/powerups.png';const ctpsArt=new Image();ctpsArt.src='assets/ctps.png';
 const kitArt=new Image();kitArt.src='assets/kit-chuca.png';
 const KIT_CROP=[154,82,921,1120];
@@ -203,5 +215,5 @@ function frame(now){
  if(mode!=='menu'&&game){
  const live=game;
  if(mode==='running'&&prior)game=interpolateGame(live,prior,renderAlpha);
- try{scene();particles();slideTrail();for(const o of game.objects){o.type==='tie'?drawTie(o.x,o.y,game.time):o.type==='kitChuca'?drawKit(o):POWER_TYPES.includes(o.type)?drawPower(o):drawObstacle(o)}if(game.shield||game.coffee>0){ctx.strokeStyle=game.coffee>0?'#f8c65088':'#83e6d4aa';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(PLAYER_X+50,FLOOR-game.player.y-75,75,90,0,0,Math.PI*2);ctx.stroke()}player();hitFeedback();if(game.time<4&&mode==='running'){ctx.font='bold 21px monospace';ctx.textAlign='center';ctx.fillStyle='#ffdc83';ctx.fillText('PULE AS ENCHENTES · DESVIE DOS MANIFESTANTES',W/2,FLOOR+75)}}finally{game=live}}requestAnimationFrame(frame)}
-setMode('menu');syncOrientation();requestAnimationFrame(frame);
+ try{scene();particles();slideTrail();for(const o of game.objects){o.type==='tie'?drawTie(o.x,o.y,game.time):o.type==='kitChuca'?drawKit(o):POWER_TYPES.includes(o.type)?drawPower(o):drawObstacle(o)}if(game.shield||game.coffee>0){ctx.strokeStyle=game.coffee>0?'#f8c65088':'#83e6d4aa';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(PLAYER_X+50,FLOOR-game.player.y-75,75,90,0,0,Math.PI*2);ctx.stroke()}player();hitFeedback();if(game.time<4&&mode==='running'){ctx.font='bold 21px monospace';ctx.textAlign='center';ctx.fillStyle='#ffdc83';ctx.fillText('PULE AS ENCHENTES · DESVIE DOS MANIFESTANTES',W/2,Math.min(H-15,FLOOR+75))}}finally{game=live}}requestAnimationFrame(frame)}
+setMode('menu');syncOrientation();syncViewport();requestAnimationFrame(frame);
